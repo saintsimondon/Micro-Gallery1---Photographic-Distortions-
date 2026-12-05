@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Micro-gallery Series #1: Photographic Distortions, Then and Now</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#eceeea; --ink:#1c211f; --muted:#5c6561; --accent:#2f4a40; --serif:"Newsreader",Georgia,"Times New Roman",serif; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151918; --ink:#e8ebe7; --muted:#99a39e; --accent:#9fc4b3; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--serif); }
+  @media (prefers-reduced-motion: reduce) { .arrow svg { transition:none !important; } }
+  .page { display:none; } .page.active { display:block; }
+
+  section { position:relative; }
+  .hero, .caption { min-height:100vh; min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8vh 6vw; }
+  .hero { text-align:left; align-items:flex-start; padding-left:8vw; }
+  .hero h1 { font-size:33.6pt; font-weight:500; line-height:1.05; letter-spacing:-0.01em; margin:0 0 .5em; max-width:18em; }
+  .hero p { font-size:21pt; line-height:1.3; color:var(--muted); margin:0; max-width:26em; }
+  .hero .arrow { margin-left:0; place-items:center start; }
+
+  .prose { max-width:38em; width:100%; font-size:17pt; line-height:1.55; }
+  .prose p { margin:0 0 1em; }
+  .prose blockquote { margin:0 0 1em; padding-left:1.2em; border-left:2px solid var(--accent); font-style:italic; color:var(--muted); }
+
+  .stage { height:100vh; height:100svh; padding:3vh 3vw 2vh; display:flex; flex-direction:column; }
+  .stage.pair { display:grid; grid-template-columns:1fr 1fr; column-gap:3vw; }
+  figure { margin:0; min-height:0; min-width:0; display:flex; flex-direction:column; flex:1; }
+  .frame { flex:1; min-height:0; }
+  .frame img { width:100%; height:100%; object-fit:contain; display:block; }
+  figcaption { font-size:10pt; font-style:italic; color:var(--muted); text-align:center; padding-top:.7em; }
+
+  .quotes { padding:14vh 6vw; display:flex; flex-direction:column; align-items:center; }
+  .quote { max-width:34em; margin:0 0 3.2em; }
+  .quote p { font-size:19pt; line-height:1.4; margin:0 0 .5em; }
+  .quote cite { display:block; font-size:12pt; font-style:normal; color:var(--muted); }
+
+  .arrow { width:96px; height:96px; margin:2.2rem auto 0; display:grid; place-items:center; background:none; border:0; padding:0; color:var(--accent); cursor:pointer; }
+  .arrow svg { width:36px; height:36px; transition:width .25s ease, height .25s ease; }
+  .arrow path { vector-effect:non-scaling-stroke; }
+  .arrow:hover svg, .arrow:focus-visible svg { width:84px; height:84px; }
+  .arrow:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .arrow.up svg { transform:rotate(180deg); }
+
+  .fade, .reveal { will-change:opacity; }
+
+  @media (max-width:800px) {
+    .hero h1 { font-size:22pt; } .hero p { font-size:14pt; } .prose { font-size:14pt; }
+    .stage.pair { grid-template-columns:1fr; grid-template-rows:1fr 1fr; row-gap:2vh; }
+    .quote p { font-size:15pt; }
+  }
+</style>
+</head>
+<body>
+<main id="root"></main>
+<script>
+  // ---- Edit titles, credits and files here ----
+  const title = "Micro-gallery Series #1: Photographic Distortions, Then and Now";
+  const blurb = "A brief history and examination of distortions through photographic history and technologies, and their relevance to all of our own everyday photographic practices.";
+  const works = [
+    { key: "1-2", pair: [
+        { file: "1Firstmurder.jpeg",   credit: "Weegee, Their First Murder, 1941" },
+        { file: "2MarilynMonroe.jpeg", credit: "Weegee, Marilyn Monroe Distortion, c. 1960" } ] },
+    { key: "4",  file: "4filmstill.jpeg",   credit: "Cindy Sherman, Untitled Film Still #21, 1978" },
+    { key: "5",  file: "5ultraviolet.jpeg", credit: "Cara Phillips, Ultraviolet Beauties, 2007\u20132012" },
+    { key: "6",  file: "6mirror.jpeg",      credit: "Kate Peters, Mlle Mystere (Mirror), 2015" },
+    { key: "7",  file: "7lockscreen.jpeg",  credit: "David Avazzadeh, i (falsely) believe i have this thing figured out when i really haven\u2019t, 2020" },
+    { key: "8",  file: "8horse.jpeg",       credit: "Mobin Mayeli, One of the photos of the beach life collection, 2022" },
+    { key: "9",  file: "9pipe.jpeg",        credit: "Glenn Homann, Untitled, 2022" },
+    { key: "10", file: "10bubblewrap.jpeg", credit: "Jo Bradford, untitled, 2025" },
+    { key: "11", file: "11suns.jpeg",       credit: "Penelope Umbrico, 541,795 Suns from Sunsets from Flickr (Partial), 2006" }
+  ];
+  // The essay, captions and closing quotes live in this block:
+  const content = {"intro": ["Our notions, ideas, and associations of photography naturally come from our daily experience with it, with our private and social practices of its production, as well as our constant consumption of photographic content. I believe that great photography then is that which explodes these ritualized and standard notions and ideas, to expand and elevate the practice above our mundane and passive understanding of it, as a social chore or pressure, as the currency of a cyber-self, and all the other crystallized and standardized forms of photographic practice popular and common in our culture.", "Out of the many things that artist photographers do, such as having a clarity of vision and intention, or a deliberation and consideration of technologies and their processes, what I want to especially emphasize in this gallery is the powerful claim to be creative in the sense of constructing the world around you, through perception. None of these, but especially the third feature is or should be exclusive to artists or art proper (as something with an idea behind it), even if associations make it appear so. Photographer and theorist Ian Wallace points out that “Radical pictorial art is not about illustrating ideas but tuning viewers to the visual complexities of everyday life.” We as modern citizens then, who take hundreds if not thousands of pictures each year, should consider ourselves peers and initiate ourselves into the intricacies of this medium of observation and creativity. To aid this effort, I briefly caption each photo by examining their method and intention, and asking thought provoking questions to lead viewers to reconsider their own relationship and production of images.", "The second major curatorial theme in this gallery is pointing out the distortions that have always been present in photography throughout its history. The gallery contains three sections: film, digital, and smartphone, to both give a sense of history as, but at the same time claim our stigmatized or amateur practice of smartphone photography as an equal, and thus as worthy of critique, examination, and rigorous practice (a task all the more important in a world where over 90% of photos taken are on smartphones). Almost all of the photographic works are in some technical sense, experimental. In the face of disruptive technologies like generative artificial intelligence, and their subsequent erosion of trust in photographs as a document, I find it particularly important to notice the history of these experimental distortions. In reminding ourselves that they have always been there, the shock of our current disruptions softens, allowing us to genuinely make sense of what this medium is or has become, an understanding required for us to conceive what it could or should be. What the following works strive to show is how these photographic experiments and fictions can be intentionally directed, to the purposes of revealing and constructing potent and faithful images. Faithful not to “reality” (the one word that should always appear in quotation marks - Vladimir Nabokov) but to the human perceptions that are equally of a real force in our lives and world."], "captions": {"1-2": [["p", "Weegee, the famous night-time flash photographer spent most of his photographic career not as an artist but a freelance news photographer, racing against other journalists to develop and sell his photos to the papers every night. What is not completely artificial and deceptive about the technique of flash photography? An unnatural explosion of light in a dim scene, a portable studio light, a complete separation between the spotlight on the foreground and the discarded background. The supposedly straight news genre of photography actually insists on the illuminating and revelatory power of this artificially distorting technique. Many critics separate Weegee’s journalistic flash work and his later creative distorted Hollywood portraits, praising the former and denigrating the latter. I propose to see both techniques as revealing Weegee's political and social views, in how he chose to depict the contrasted subjects. The violence and pain, alongside all the emotions it induced in the late night hours of shabby neighborhoods had to be brought to light and clarified, whereas the sensationalized and idealized Hollywood actors had to be distorted, not to critique but to make real and human through the humility of comedy. What are the psychological associations and uses of either flash photography or the prevalent computational comedic face filters in our present age?"]], "4": [["p", "Cindy Sherman is most likely the most famous of these three artists working in film. Rather than emphasize the capturing or developing process as the last two, Sherman meticulously crafts her subject, often herself, through costume and makeup. She plays with cinematic, media and ultimately cultural tropes, the ideas and desires that began as a child playing with dolls. She makes this meta-commentary on the media itself, its impositions on our personal and collective memories and identities. In this way, and as many other writers note, Sherman is perhaps one of the most relevant artists for our present age of social media and its performances. Celebrities and influencers, through the novel influencer culture at large, determines a lot of what is considered fashionable and thus desirable. In our networked environment, their images often go viral and influence public behavior and thought. Parasocial relationships and fan cultures also aid in the normalization of sensationized ideals and images to become the main content of our social media feeds. What is your relationship to specific celebrities, media, and how do they influence your fashion and thus self image, in any sense of the term?"]], "5": [["p", "In this project, Cara Phillips uses the same ultraviolet photography used by Medi-spas & dermatologists to show patients their ‘future’ skin to sell anti-aging treatments, even though this unseen damage is not guaranteed to ever appear. Phillips set up her station in public places and photographed anything willing. In the computational age face filters have gone past the point of subtle beautification, and claim to even partially authoritatively analyze your face to tell you how symmetrical it might be, or what undertones you might have, or how you will look after a few decades. What did you notice about this photo at first glance, and how do you read your face or potentially use filters to reread your face? What is your relationship to the selfie? Do you think you take more or less than the average person does? Why?"]], "6": [["p", "For this Project, photographer Kate Peters had to build and establish trusting relationships with her subjects, who are sex workers that work by streaming themselves on cam websites. Peters would meet these women online, and using only the same props and backgrounds as they would use during their streams, direct these photoshoots virtually. The photos are then taken of the actual screen itself with a medium format film camera, usually reversed for extremely high-scale portraiture. The uncommonly large sensor and photographic film renders and translates the pixelated and digital colours into this effect, one reminiscent of 19th century painting portraiture. The contrast between the sigma and class signification of sex work and the aristocratic painted portrait is brought out simply by usage of a different format and type of camera. One medium transcends into another. How are you and how do you render things through different camera techniques? What effort or lengths, if at all, do you use to render them in your own way? Which occasions and subjects warrant it and which don’t?"]], "7": [["p", "One of the compulsive behaviors of our contemporary age is checking our phones, often excessively and without reason. David Avazzadeh puts his photographs in this intimate setting, superimposed by a clock, a symbol indicating one’s secure ‘service’ on the grid, and the battery ‘life’ of our device. Most of all, he plays with the idea of unlocking this device, by replacing the generic slide to unlock message with one that relates to the wallpaper, the image that we choose, whether knowingly or not, to see more than any other. Moreover, our wallpaper is in a sense an image we are comfortable with others around us seeing as well, and in that sense, published in our real life, a framed image we carry around in our pockets. What is your relationship to images that surround you, that you have either chosen or inadvertently cross frequently? What images, photographic or otherwise, signal comfort? What are the differences and patterns between the images on external wallpapers and the internal homescreens of your devices?"]], "8": [["p", "Perhaps the most prevalent and significant distortion and abstraction that photography commits, both in artistic and journalistic photography history, is converting images into black and white. For decades after colour film existed, artists and journalists deliberately choose to present the world drained of colour. One significant reason was the sharpness and tonality, but in any case it was a deliberate move against exact likeness, and instead towards a certain realism that suited the anxious and gritty history of the first half of the century. In this photo, Iranian photographer Mobin Mayeli also flips the image upside down yet still creates the night sky out of the bubbles in the low water, alongside which walks the shadow of the horse and boy. How do you notice and think of your shadow or reflection, in mirrors or other distorted surfaces?"]], "9": [["p", "Winner of the Mobile Photography & Art (MPA), Glenn Homann meticulously composes photographs of the corners and liminal spaces of urban architecture. Editing the saturation, he purifies elements and makes it feel a geometric landscape populated with these ill fitting living creatures. Homann’s philosophy is one of capitalizing on “sheer quantity of images that I can take and keep with me at all times. In my efforts to improve I have allowed myself to take as many photos as possible. I can sometimes take tens or even hundreds of images of even the most innocuous of subjects. This has allowed me to appreciate the many ways any particular subject can be seen and recorded. I study the images and try and understand how and why certain approaches are more successful... I don’t need to take as many images these days, but my favorite thing is to spend time to get to know what I’m photographing as intimately as possible.” How have you become intimate with photos in the past? Is the ability to take them limitlessly threatening or liberating for your style of practice?"]], "10": [["p", "Jo Bradford is an award winning author and educator who has published five books promoting smartphone photography in the last six years, squarely in the era of computational processes. With her books, she shows how easy and rewarding it is to take control over photographs through the most accessible and simple camera you own, your smartphone. Through her books I discovered the other smartphone photographers above, as well as some very interesting techniques, such as this bubble wrap filter which distorts light and gives this impressionistic look to a subject. It has created a genuine change in my opinion of the format, even with all the critiques I had been researching at the same time. When was the last time you were surprised and taken by the possibilities of a photograph, or any other image? What was it about the image that expanded your notions of the possible, and how or where might you have or personally make that experience again?"]], "11": [["p", "Artist Penelope Umbrico began this still ongoing project in 2006, by trying to find the most photographed subject on the internet. Her vision involved certain criteria, the first being that she cropped and centred the sun from each result, leaving out anything that would identify where or who took the picture, anything in the foreground. Second it had to be iconic, in the sense of the typical picture of a sunset that one has an association of, or what she called ‘Scripted’:"], ["q", "I think of it as kind of a script, rather than a cliché, because it’s following a certain set of patterns. You get the camera. You see that the sky getting a little darker. You imagine there might be color in the sky. You might go to the place where you could see more sky, and everybody’s doing this at this moment. And instead of sitting there, and really enjoying that sunset, you’re snapping it. The snapping, the whole act of it, is kind of a scripted behavior that we’ve followed for years and years."], ["p", "Umbrico is interested in the contradiction of this fiery live giving star being the most common subject in the digital blue light virtual space: “That in itself was odd and strange. It was something I couldn’t ignore.” She aims to explore what it means to be digital, subjectless. In appropriating and cropping the sunset photos, she is “using an image that speaks to the intended individualized position of those photographers, but I am erasing the subjectivity I find in the image to point to the subjects’ inadvertent, unintended, participation in a collective process.”"], ["p", "Yet through the second part of the project, she realizes this self erasing impulse exists naturally, in the act of taking pictures where one is completely overshadowed by the camera exposing for the sun: “And in witnessing thousands of these silhouetted subjects, the individual disappears. When you see a big installation of this work, you can identify with those disappeared people because you yourself have been in this exact situation.” This collective interest, in the face of the contemporary fetish for the self and its uniqueness, is inspirational to me, for it indicates that beauty which we all attempt to capture, against the grain of the technologies we use to do it, despite the knowledge that everyone else is too, and despite the fact that that same beauty will come again tomorrow. Does something have to be rare to be worthy of our attention? What about each other, or ourselves?"]]}, "quotes": [{"text": "To experience a thing as beautiful means: to experience it necessarily wrongly", "by": "Nietzsche"}, {"text": "Life itself is not the reality. We are the ones who put life into stones and pebbles", "by": "Frederick Sommer"}, {"text": "Photography is never sight but always an insight, could never see any other way.", "by": "Paddy Summerfield, Photographer - ‘The Beginnings Of Eternity’"}, {"text": "The camera is my tool. Through it I give a reason to everything around me", "by": "André Kertész"}, {"text": "The camera is an instrument that teaches people how to see without a camera", "by": "Dorothea Lange"}, {"text": "I always prefer to work in the studio. It isolates people from their environment. They become in a sense…symbolic of themselves…", "by": "Richard Avedon"}, {"text": "I have often said that the negative is similar to a musician's score, and the print to the performance of that score. The negative comes to life only when 'performed'", "by": "Ansel Adams - ‘The Print’"}, {"text": "The conviction to be found in these photographs consists partly in their having been, with hand or heart, fully felt before having been taken, rather than smartly pickpocketed from the ongoing self-conscious movie that life has become for some, every moment a cold ‘still’ sliced from the flow. We can all be the directors and story boarders of our lives now, through it may be lonely when the credits roll.", "by": "Candia William - Introduction to a Book on Blind Photographers"}, {"text": "The longer I live, the more deeply I learn that love — whether we call it friendship or family or romance — is the work of mirroring and magnifying each other’s light. Gentle work. Steadfast work. Life-saving work in those moments when life and shame and sorrow occlude our own light from our view, but there is still a clear-eyed loving person to beam it back. In our best moments, we are that person for another.", "by": "Maria Popova ‘The Light Between Us’"}, {"text": "Art is not documentation: it is an interpretation. But if you don’t have interpretation, if you have ‘art’ which doesn’t pass through the creator’s own chemistry… well, that is not art", "by": "Miguel Rio Branco, Photographer"}, {"text": "One should photograph objects, not only for what they are but for what else they are", "by": "Minor White"}, {"text": "I am a camera with its shutter open, quite passive, recording, not thinking...Some day, all this will have to be developed, carefully printed, fixed.", "by": "Christopher Isherwood - ‘Goodbye to Berlin’"}]};
+  // ---------------------------------------------
+
+  const root = document.getElementById("root");
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6"/></svg>';
+  const pages = [];
+  let current = 0;
+
+  function arrow(label, up) {
+    const b = el("button", "arrow" + (up ? " up" : "")); b.innerHTML = ARROW; b.setAttribute("aria-label", label);
+    b.addEventListener("click", () => show(up ? 0 : pages.indexOf(b.closest(".page")) + 1, true));
+    return b;
+  }
+  function prose(blocks) {
+    const d = el("div", "prose");
+    blocks.forEach(([t, txt]) => d.appendChild(el(t === "q" ? "blockquote" : "p", "", txt)));
+    return d;
+  }
+  function page(...children) { const p = el("div", "page"); p.append(...children); root.appendChild(p); pages.push(p); return p; }
+  const imgPath = f => "images/" + encodeURIComponent(f);
+  function figure(w) {
+    const f = el("figure"), fr = el("div", "frame"), im = el("img");
+    im.src = imgPath(w.file); im.alt = w.credit; fr.appendChild(im);
+    f.append(fr, el("figcaption", "", w.credit)); return f;
+  }
+
+  // Page 1: title
+  let s = el("section", "hero");
+  s.append(el("h1", "", title), el("p", "", blurb), arrow("Next page"));
+  page(s);
+
+  // Page 2: essay
+  s = el("section", "caption");
+  s.append(prose(content.intro.map(t => ["p", t])), arrow("Next page"));
+  page(s);
+
+  // Image pages: full-screen image that fades out on scroll, caption that fades in, arrow to the next page
+  works.forEach(w => {
+    const stage = el("section", "stage fade" + (w.pair ? " pair" : ""));
+    if (w.pair) w.pair.forEach(p => stage.appendChild(figure(p))); else stage.appendChild(figure(w));
+    const cap = el("section", "caption reveal");
+    cap.append(prose(content.captions[w.key]), arrow("Next page"));
+    page(stage, cap);
+  });
+
+  // Last page: closing quotes
+  s = el("section", "quotes");
+  content.quotes.forEach(q => { const d = el("div", "quote"); d.append(el("p", "", q.text), el("cite", "", q.by)); s.appendChild(d); });
+  s.appendChild(arrow("Back to the start", true));
+  page(s);
+
+  // Scroll-driven fades (current page only)
+  const clamp = v => Math.min(1, Math.max(0, v));
+  let ticking = false;
+  function update() {
+    const vh = innerHeight, p = pages[current];
+    p.querySelectorAll(".fade").forEach(e => { const r = e.getBoundingClientRect(); e.style.opacity = 1 - clamp(-r.top / (r.height * 0.6)); });
+    p.querySelectorAll(".reveal").forEach(e => { const r = e.getBoundingClientRect(); e.style.opacity = clamp((vh * 0.9 - r.top) / (vh * 0.4)); });
+    ticking = false;
+  }
+  function show(n, push) {
+    current = Math.max(0, Math.min(pages.length - 1, n));
+    pages.forEach((p, i) => p.classList.toggle("active", i === current));
+    if (push) history.pushState(null, "", current ? "#" + current : location.pathname);
+    scrollTo({ top: 0, behavior: "instant" });
+    update();
+  }
+  const fromHash = () => { const n = parseInt(location.hash.slice(1), 10); return n > 0 && n < pages.length ? n : 0; };
+  addEventListener("popstate", () => show(fromHash(), false));
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener("resize", update);
+  show(fromHash(), false);
+</script>
+</body>
+</html>
